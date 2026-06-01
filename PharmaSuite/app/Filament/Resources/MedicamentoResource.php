@@ -39,7 +39,7 @@ class MedicamentoResource extends Resource
                     Forms\Components\TextInput::make('codigo')
                         ->label('Código / ID')
                         ->required()
-                        ->unique(ignoreRecord: true)
+                        ->unique(table: Medicamento::class, column: 'codigo', ignoreRecord: true)
                         ->maxLength(50)
                         ->placeholder('Ex: MED-0001'),
 

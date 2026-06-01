@@ -8,24 +8,21 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     */
+        */
         public function up(): void
     {
-        Schema::dropIfExists('medicamentos');
-
-        Schema::create('medicamentos', function (Blueprint $table) {
-            $table->id();
-            $table->string('nome');
-            $table->string('principio_ativo')->nullable();
-            $table->string('forma_farmaceutica')->nullable();
-            $table->string('concentracao')->nullable();
-            $table->text('descricao')->nullable();
-            $table->timestamps();
+        Schema::table('medicamentos', function (Blueprint $table) {
+            $table->string('codigo', 50)->unique()->after('id');
+            $table->string('fabricante', 100)->nullable()->after('nome');
+            $table->decimal('preco', 10, 2)->default(0.00)->after('fabricante');
+            $table->integer('quantidade')->default(0)->after('preco');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('medicamentos');
+        Schema::table('medicamentos', function (Blueprint $table) {
+            $table->dropColumn(['codigo', 'fabricante', 'preco', 'quantidade']);
+        });
     }
 };

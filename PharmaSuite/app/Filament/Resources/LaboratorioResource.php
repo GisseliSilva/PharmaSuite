@@ -29,7 +29,6 @@ class LaboratorioResource extends Resource
         return $form
             ->schema([
 
-                // ── Seção: Produto ──────────────────────────────────────
                 Forms\Components\Section::make('Produto')
                     ->schema([
                         Forms\Components\Select::make('produto_id')
@@ -38,24 +37,20 @@ class LaboratorioResource extends Resource
                             ->searchable()
                             ->preload()
                             ->required(),
-
-
                     ])
                     ->columns(2),
 
-                // ── Seção: Especificidades ──────────────────────────────
                 Forms\Components\Section::make('Especificidades do Produto')
                     ->schema([
 
-                        Forms\Components\CheckboxList::make('periculosidade')
+                        Forms\Components\Select::make('periculosidade')
                             ->label('Nível de Periculosidade')
                             ->options([
-                                'corrosivo'   => 'Corrosivo',
-                                'inflamavel'  => 'Inflamável',
-                                'toxico'      => 'Tóxico',
+                                'baixa' => 'Baixa',
+                                'media' => 'Média',
+                                'alta' => 'Alta',
                             ])
-                            ->columns(3)
-                            ->gridDirection('row'),
+                            ->required(),
 
                         Forms\Components\TextInput::make('temperatura_conservacao')
                             ->label('Temperatura de Conservação (°C)')
@@ -83,43 +78,29 @@ class LaboratorioResource extends Resource
                     ->searchable()
                     ->sortable(),
 
+                Tables\Columns\TextColumn::make('periculosidade')
+                    ->label('Periculosidade')
+                    ->badge()
+                    ->color(fn ($state) => match ($state) {
+                        'baixa' => 'success',
+                        'media' => 'warning',
+                        'alta' => 'danger',
+                        default => 'gray',
+                    }),
 
                 Tables\Columns\TextColumn::make('temperatura_conservacao')
                     ->label('Temp. (°C)')
-                    ->suffix('°C')
-                    ->sortable()
-                    ->toggleable(),
+                    ->suffix(' °C')
+                    ->sortable(),
 
                 Tables\Columns\TextColumn::make('volume_restante')
                     ->label('Volume Restante')
                     ->suffix(' mL')
-                    ->sortable()
-                    ->toggleable(),
-
-                Tables\Columns\TextColumn::make('periculosidade')
-                    ->label('Periculosidade')
-                    ->badge()
-                    ->formatStateUsing(fn ($state) => match ($state) {
-                        'corrosivo'  => 'Corrosivo',
-                        'inflamavel' => 'Inflamável',
-                        'toxico'     => 'Tóxico',
-                        default      => $state,
-                    })
-                    ->color(fn ($state) => match ($state) {
-                        'corrosivo'  => 'warning',
-                        'inflamavel' => 'danger',
-                        'toxico'     => 'gray',
-                        default      => 'gray',
-                    })
-                    ->toggleable(),
+                    ->sortable(),
 
                 Tables\Columns\IconColumn::make('controlado')
                     ->label('Controlado')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-x-circle')
-                    ->falseIcon('heroicon-o-check-circle')
-                    ->trueColor('danger')
-                    ->falseColor('success'),
+                    ->boolean(),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -130,9 +111,7 @@ class LaboratorioResource extends Resource
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ])
-            ->defaultSort('created_at', 'desc')
-            ->striped();
+            ]);
     }
 
     public static function getRelations(): array
@@ -143,9 +122,9 @@ class LaboratorioResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => Pages\ListLaboratorios::route('/'),
+            'index' => Pages\ListLaboratorios::route('/'),
             'create' => Pages\CreateLaboratorio::route('/create'),
-            'edit'   => Pages\EditLaboratorio::route('/{record}/edit'),
+            'edit' => Pages\EditLaboratorio::route('/{record}/edit'),
         ];
     }
 }
